@@ -1,5 +1,7 @@
 package com.petsalud.backendpetsalud.service;
 
+import com.petsalud.backendpetsalud.dto.UsuarioRequest;
+import com.petsalud.backendpetsalud.entity.Rol;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
 import com.petsalud.backendpetsalud.service.UsuarioService;
@@ -9,19 +11,34 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
+
 @Service
 public class UsuarioServiceImpl implements UsuarioService {
 
     @Autowired
     private UsuarioRepository usuarioRepository;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @Override
-    public Usuario registrarUsuario(Usuario usuario) {
+    public Usuario registrarUsuario(UsuarioRequest datos) {
         // Verificar si el email ya está registrado
-        Optional<Usuario> usuarioExistente = usuarioRepository.findByEmail(usuario.getEmail());
+        Optional<Usuario> usuarioExistente = usuarioRepository.findByEmail(datos.email());
         if (usuarioExistente.isPresent()) {
             throw new IllegalArgumentException("El email ya está registrado");
         }
+
+        Usuario usuario = Usuario.builder()
+                .email(datos.email())
+                .password(passwordEncoder.encode(datos.password()))
+                .nombre(datos.nombre())
+                .apellido(datos.apellido())
+                .telefono(datos.telefono())
+                .direccion(datos.direccion())
+                .rol(Rol.CLIENTE)
+                .build();
         return usuarioRepository.save(usuario);
     }
 
