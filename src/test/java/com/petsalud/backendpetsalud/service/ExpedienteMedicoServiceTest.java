@@ -12,7 +12,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.context.annotation.Description;
 
 import com.petsalud.backendpetsalud.dto.ExpedienteMedicoRequest;
 import com.petsalud.backendpetsalud.entity.ExpedienteMedico;
@@ -38,14 +37,12 @@ public class ExpedienteMedicoServiceTest {
 
     private Mascota mascota;
     private Usuario veterinario;
-    private ExpedienteMedico expMedico;
     private ExpedienteMedicoRequest expMedicoRequest;
 
     @BeforeEach
     void preparar() {
         mascota = new Mascota();
         veterinario = new Usuario();
-        expMedico = new ExpedienteMedico();
         expMedicoRequest = new ExpedienteMedicoRequest(null, null, "Continuar controles preventivos");
     }
 
@@ -63,15 +60,17 @@ public class ExpedienteMedicoServiceTest {
     }
 
     @Test 
-    @Description ("Crea un registro médico y luego valida la búsqueda por ID.")
     void validarAccesibilidadPorVeterinario() {
-        when(expedienteMedicoRepository.findById(1L)).thenReturn(Optional.of(expMedico));
         when(mascotaRepository.findById(1L)).thenReturn(Optional.of(mascota));
         when(usuarioRepository.findById(1L)).thenReturn(Optional.of(veterinario));
+        when(expedienteMedicoRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        expedienteMedicoService.agregarRegistro(1L, 1L, expMedicoRequest); // Agrega un registro
+        ExpedienteMedico guardado = expedienteMedicoService.agregarRegistro(1L, 1L, expMedicoRequest);
+        when(expedienteMedicoRepository.findById(1L)).thenReturn(Optional.of(guardado));
+
         ExpedienteMedico registroEncontrado = expedienteMedicoService.obtenerRegistroPorId(1L).orElseThrow();
 
+        assertSame(guardado, registroEncontrado);
         assertSame(veterinario, registroEncontrado.getVeterinario());
     }
 }
