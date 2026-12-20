@@ -9,12 +9,17 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.hateoas.server.core.Relation;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 @Entity
 @Table(name = "mascotas")
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Relation(itemRelation = "mascota", collectionRelation = "mascotas")
 public class Mascota {
 
     @Id
@@ -37,8 +42,10 @@ public class Mascota {
     private Usuario propietario;
 
     @OneToMany(mappedBy = "mascota", cascade = CascadeType.ALL)
+    @JsonIgnore
     private List<Cita> citas;
 
     @OneToMany(mappedBy = "mascota", cascade = CascadeType.ALL)
+    @JsonIgnore
     private List<ExpedienteMedico> expedientesMedicos;
 }
