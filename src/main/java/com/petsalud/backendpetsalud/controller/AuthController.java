@@ -2,6 +2,7 @@ package com.petsalud.backendpetsalud.controller;
 
 import java.util.Map;
 
+import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -13,12 +14,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.petsalud.backendpetsalud.security.JwtService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import org.springframework.web.bind.annotation.RequestBody;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping(value = "/api/auth", produces = MediaTypes.HAL_JSON_VALUE)
+@Tag(name = "Auth", description = "Permite iniciar sesión.")
 public class AuthController {
     private final AuthenticationManager authManager;
     private final JwtService jwtService;
@@ -29,6 +34,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
+    @Operation(summary="Inicia sesión como usuario.", description="Se requiere nombre de usuario, que es el correo, y la contraseña.")
     public ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest request) {
         try {
             var auth = authManager.authenticate(
