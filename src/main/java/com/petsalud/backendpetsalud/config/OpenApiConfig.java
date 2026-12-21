@@ -19,7 +19,7 @@ public class OpenApiConfig {
             .info(new Info()
                 .title("PetSalud API")
                 .version("1.0.0")
-                .description("EFT Backend II."))
+                .description("EFT Backend II. Requiere inicio de sesión, y agregar manualmente el token de respuesta como autorización 'Bearer'."))
             .addSecurityItem(new SecurityRequirement().addList(SCHEME))
             .components(new Components().addSecuritySchemes(SCHEME,
                 new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")));
